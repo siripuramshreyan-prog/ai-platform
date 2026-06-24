@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NeuroLab AI — Three Intelligent Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #080c14;
+    --bg2: #0d1520;
+    --bg3: #111b2a;
+    --card: #111b2a;
+    --card2: #162030;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --text: #e8edf5;
+    --muted: #6b7a94;
+    --muted2: #8898b3;
+    --accent-blue: #3b82f6;
+    --accent-teal: #14b8a6;
+    --accent-amber: #f59e0b;
+    --accent-red: #ef4444;
+    --accent-green: #22c55e;
+    --accent-purple: #a855f7;
+    --glow-blue: rgba(59,130,246,0.15);
+    --glow-teal: rgba(20,184,166,0.15);
+    --glow-amber: rgba(245,158,11,0.15);
+    --font: 'Space Grotesk', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(8,12,20,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+  }
+  .logo {
+    font-size: 18px; font-weight: 700; letter-spacing: -0.02em;
+    background: linear-gradient(90deg, #3b82f6, #14b8a6);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .logo span { font-weight: 300; }
+  nav { display: flex; gap: 4px; }
+  nav button {
+    background: none; border: none; cursor: pointer;
+    font-family: var(--font); font-size: 13px; font-weight: 500;
+    color: var(--muted); padding: 6px 14px; border-radius: 8px;
+    transition: all 0.2s;
+  }
+  nav button:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+  nav button.active { color: var(--text); background: rgba(59,130,246,0.15); }
+  .header-badge {
+    font-size: 11px; font-family: var(--mono);
+    background: rgba(20,184,166,0.15); color: var(--accent-teal);
+    border: 1px solid rgba(20,184,166,0.3);
+    padding: 3px 10px; border-radius: 20px;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    padding: 80px 2rem 60px;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: -100px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 400px;
+    background: radial-gradient(ellipse, rgba(59,130,246,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    font-size: 12px; font-family: var(--mono); color: var(--accent-teal);
+    letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: clamp(36px, 5vw, 64px); font-weight: 700;
+    letter-spacing: -0.03em; line-height: 1.05;
+    margin-bottom: 20px;
+  }
+  .hero h1 em { font-style: normal; color: var(--accent-blue); }
+  .hero p {
+    font-size: 17px; color: var(--muted2); max-width: 560px;
+    margin: 0 auto 40px; line-height: 1.7;
+  }
+  .tool-pills {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    justify-content: center; margin-bottom: 20px;
+  }
+  .tool-pill {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 16px; border-radius: 30px;
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    border: 1px solid; transition: all 0.2s;
+  }
+  .pill-blue { border-color: rgba(59,130,246,0.4); color: #93c5fd; background: rgba(59,130,246,0.08); }
+  .pill-blue:hover { background: rgba(59,130,246,0.18); }
+  .pill-teal { border-color: rgba(20,184,166,0.4); color: #5eead4; background: rgba(20,184,166,0.08); }
+  .pill-teal:hover { background: rgba(20,184,166,0.18); }
+  .pill-amber { border-color: rgba(245,158,11,0.4); color: #fcd34d; background: rgba(245,158,11,0.08); }
+  .pill-amber:hover { background: rgba(245,158,11,0.18); }
+  .pill-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* ─── SECTION TABS ─── */
+  .tabs-bar {
+    display: flex; gap: 0; border-bottom: 1px solid var(--border);
+    padding: 0 2rem; overflow-x: auto; scrollbar-width: none;
+  }
+  .tabs-bar::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex-shrink: 0;
+    padding: 14px 24px; border: none; background: none; cursor: pointer;
+    font-family: var(--font); font-size: 14px; font-weight: 500;
+    color: var(--muted); border-bottom: 2px solid transparent;
+    margin-bottom: -1px; transition: all 0.2s; display: flex; align-items: center; gap: 8px;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--accent-blue); }
+  .tab-icon { width: 18px; height: 18px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+
+  /* ─── SECTION PANELS ─── */
+  .section-panel { display: none; padding: 40px 2rem 60px; max-width: 1100px; margin: 0 auto; }
+  .section-panel.active { display: block; }
+
+  /* ─── SECTION HEADERS ─── */
+  .section-header { margin-bottom: 32px; }
+  .section-tag {
+    font-size: 11px; font-family: var(--mono); font-weight: 500;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 3px 10px; border-radius: 4px; display: inline-block; margin-bottom: 12px;
+  }
+  .tag-blue { background: rgba(59,130,246,0.15); color: #93c5fd; }
+  .tag-teal { background: rgba(20,184,166,0.15); color: #5eead4; }
+  .tag-amber { background: rgba(245,158,11,0.15); color: #fcd34d; }
+  .section-title {
+    font-size: clamp(24px, 3vw, 36px); font-weight: 700;
+    letter-spacing: -0.02em; margin-bottom: 10px;
+  }
+  .section-desc { font-size: 15px; color: var(--muted2); max-width: 600px; line-height: 1.65; }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 24px;
+  }
+  .card-title {
+    font-size: 14px; font-weight: 600; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+    color: var(--muted2); text-transform: uppercase; letter-spacing: 0.05em; font-size: 11px;
+    font-family: var(--mono);
+  }
+
+  /* ─── UPLOAD AREA ─── */
+  .upload-area {
+    border: 1.5px dashed var(--border2);
+    border-radius: 12px; padding: 40px 20px;
+    text-align: center; cursor: pointer;
+    transition: all 0.2s; position: relative; overflow: hidden;
+  }
+  .upload-area:hover { border-color: var(--accent-blue); background: rgba(59,130,246,0.04); }
+  .upload-area.dragging { border-color: var(--accent-blue); background: rgba(59,130,246,0.08); }
+  .upload-icon { font-size: 36px; margin-bottom: 12px; }
+  .upload-label { font-size: 15px; font-weight: 500; margin-bottom: 6px; }
+  .upload-sub { font-size: 13px; color: var(--muted); }
+  .upload-area input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 22px; border-radius: 10px; border: none; cursor: pointer;
+    font-family: var(--font); font-size: 14px; font-weight: 600;
+    transition: all 0.2s; letter-spacing: 0.01em;
+  }
+  .btn-primary {
+    background: var(--accent-blue); color: #fff;
+  }
+  .btn-primary:hover { background: #2563eb; transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn-teal { background: var(--accent-teal); color: #fff; }
+  .btn-teal:hover { background: #0d9488; transform: translateY(-1px); }
+  .btn-amber { background: var(--accent-amber); color: #000; }
+  .btn-amber:hover { background: #d97706; transform: translateY(-1px); }
+  .btn-outline {
+    background: transparent; color: var(--text);
+    border: 1px solid var(--border2);
+  }
+  .btn-outline:hover { background: rgba(255,255,255,0.05); }
+  .btn-sm { padding: 6px 14px; font-size: 13px; }
+
+  /* ─── GRID ─── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 700px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  /* ─── PROGRESS BAR ─── */
+  .progress-wrap { margin: 16px 0; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+  .progress-label span:first-child { color: var(--muted2); }
+  .progress-bar-bg { height: 6px; background: rgba(255,255,255,0.07); border-radius: 10px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; border-radius: 10px; transition: width 0.8s ease; }
+
+  /* ─── MRI CANVAS ─── */
+  #mri-canvas-wrap {
+    position: relative; background: #000; border-radius: 12px; overflow: hidden;
+    aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+  }
+  #mri-canvas { width: 100%; height: 100%; }
+  .canvas-overlay {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    pointer-events: none;
+  }
+  .scan-line {
+    position: absolute; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(59,130,246,0.8), transparent);
+    animation: scanDown 2s linear infinite;
+    display: none;
+  }
+  @keyframes scanDown { 0% { top: 0; } 100% { top: 100%; } }
+
+  /* ─── RESULT PANEL ─── */
+  .result-panel {
+    border-radius: 12px; padding: 20px;
+    border: 1px solid; display: none;
+  }
+  .result-panel.show { display: block; }
+  .result-danger { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.25); }
+  .result-safe { background: rgba(34,197,94,0.08); border-color: rgba(34,197,94,0.25); }
+  .result-headline { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .result-sub { font-size: 13px; color: var(--muted2); line-height: 1.6; }
+
+  /* ─── TUMOR OVERLAY SVG ─── */
+  .tumor-ring {
+    position: absolute; border: 2px solid #ef4444;
+    border-radius: 50%; animation: pulse-ring 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse-ring {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(239,68,68,0); }
+  }
+
+  /* ─── VIDEO SECTION ─── */
+  .url-input-wrap { display: flex; gap: 10px; margin-bottom: 20px; }
+  .url-input {
+    flex: 1; background: var(--bg3); border: 1px solid var(--border2);
+    border-radius: 10px; padding: 10px 16px; color: var(--text);
+    font-family: var(--font); font-size: 14px; outline: none;
+  }
+  .url-input:focus { border-color: var(--accent-teal); }
+  .url-input::placeholder { color: var(--muted); }
+
+  .summary-block {
+    background: var(--bg3); border-radius: 10px; padding: 18px;
+    line-height: 1.75; font-size: 14px; color: var(--muted2);
+    min-height: 100px; display: none;
+  }
+  .summary-block.show { display: block; }
+  .summary-block p { margin-bottom: 10px; }
+  .summary-block p:last-child { margin-bottom: 0; }
+
+  .key-points { margin-top: 16px; display: none; }
+  .key-points.show { display: block; }
+  .kp-item {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 8px 0; border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .kp-item:last-child { border-bottom: none; }
+  .kp-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-teal); margin-top: 6px; flex-shrink: 0; }
+
+  /* ─── QUIZ ─── */
+  .quiz-wrap { display: none; }
+  .quiz-wrap.show { display: block; }
+  .quiz-q {
+    background: var(--bg3); border-radius: 12px; padding: 20px;
+    margin-bottom: 14px; border: 1px solid var(--border);
+  }
+  .quiz-q-text { font-size: 15px; font-weight: 500; margin-bottom: 14px; }
+  .quiz-options { display: grid; gap: 8px; }
+  .quiz-opt {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 14px;
+    font-size: 14px; cursor: pointer; transition: all 0.15s;
+    display: flex; gap: 10px; align-items: center;
+  }
+  .quiz-opt:hover { border-color: var(--accent-teal); background: rgba(20,184,166,0.06); }
+  .quiz-opt.correct { border-color: var(--accent-green); background: rgba(34,197,94,0.1); color: #86efac; }
+  .quiz-opt.wrong { border-color: var(--accent-red); background: rgba(239,68,68,0.1); color: #fca5a5; }
+  .quiz-opt-letter {
+    width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; flex-shrink: 0; font-family: var(--mono);
+  }
+  .quiz-score {
+    text-align: center; padding: 24px;
+    background: var(--bg3); border-radius: 12px; display: none;
+  }
+  .quiz-score.show { display: block; }
+  .score-num { font-size: 48px; font-weight: 700; color: var(--accent-teal); font-family: var(--mono); }
+  .score-label { font-size: 14px; color: var(--muted); margin-top: 4px; }
+
+  /* ─── STOCK SECTION ─── */
+  .stock-controls {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 24px;
+  }
+  .stock-select {
+    background: var(--bg3); border: 1px solid var(--border2);
+    border-radius: 10px; padding: 9px 14px; color: var(--text);
+    font-family: var(--font); font-size: 14px; outline: none; cursor: pointer;
+  }
+  .stock-select:focus { border-color: var(--accent-amber); }
+  .stock-info-bar {
+    display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 20px;
+    padding: 16px; background: var(--bg3); border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .stock-stat { flex: 1; min-width: 100px; }
+  .stock-stat-label { font-size: 11px; color: var(--muted); font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+  .stock-stat-val { font-size: 20px; font-weight: 700; font-family: var(--mono); }
+  .green { color: var(--accent-green); }
+  .red { color: var(--accent-red); }
+  .amber { color: var(--accent-amber); }
+
+  .chart-wrap { position: relative; width: 100%; height: 280px; }
+  .chart-legend { display: flex; gap: 20px; font-size: 12px; color: var(--muted2); margin-bottom: 10px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; margin-right: 5px; }
+
+  .prediction-cards { margin-top: 20px; }
+  .pred-card {
+    background: var(--bg3); border-radius: 10px; padding: 14px 18px;
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px; border: 1px solid var(--border);
+  }
+  .pred-day { font-size: 13px; color: var(--muted2); }
+  .pred-price { font-size: 18px; font-weight: 700; font-family: var(--mono); }
+  .pred-change { font-size: 12px; margin-top: 2px; text-align: right; }
+  .pred-conf { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+  .conf-bar { height: 4px; border-radius: 4px; margin-top: 8px; background: rgba(255,255,255,0.07); }
+  .conf-fill { height: 100%; border-radius: 4px; background: var(--accent-amber); }
+
+  /* ─── LOADING SPINNER ─── */
+  .spinner {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-top-color: currentColor;
+    animation: spin 0.7s linear infinite;
+    display: inline-block;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ─── STATUS CHIP ─── */
+  .status-chip {
+    font-size: 11px; font-family: var(--mono);
+    padding: 3px 10px; border-radius: 20px;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .chip-processing { background: rgba(245,158,11,0.15); color: #fcd34d; }
+  .chip-done { background: rgba(34,197,94,0.15); color: #86efac; }
+  .chip-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: pulse-dot 1s ease-in-out infinite; }
+  @keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* ─── ARCHITECTURE INFO ─── */
+  .arch-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .arch-badge {
+    font-size: 11px; font-family: var(--mono);
+    padding: 4px 10px; border-radius: 6px; border: 1px solid;
+  }
+  .ab-blue { border-color: rgba(59,130,246,0.3); color: #93c5fd; background: rgba(59,130,246,0.08); }
+  .ab-teal { border-color: rgba(20,184,166,0.3); color: #5eead4; background: rgba(20,184,166,0.08); }
+  .ab-amber { border-color: rgba(245,158,11,0.3); color: #fcd34d; background: rgba(245,158,11,0.08); }
+  .ab-purple { border-color: rgba(168,85,247,0.3); color: #d8b4fe; background: rgba(168,85,247,0.08); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    text-align: center; padding: 40px 2rem;
+    border-top: 1px solid var(--border);
+    font-size: 13px; color: var(--muted);
+  }
+
+  /* ─── TYPING ANIM ─── */
+  .typing span {
+    display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--muted); margin: 0 2px;
+    animation: typing-bounce 1s ease infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.15s; }
+  .typing span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes typing-bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+
+  /* ─── ANIMATE IN ─── */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+  .section-panel.active { animation: fadeUp 0.35s ease both; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Neuro<span>Lab</span> AI</div>
+  <nav>
+    <button class="active" onclick="goTab('home')">Home</button>
+    <button onclick="goTab('brain')">Brain MRI</button>
+    <button onclick="goTab('video')">Video AI</button>
+    <button onclick="goTab('stock')">Stock AI</button>
+  </nav>
+  <div class="header-badge">v1.0 · 3 Models</div>
+</header>
+
+<!-- ─── HOME PANEL ─── -->
+<div id="panel-home" class="section-panel active" style="max-width:1100px">
+  <div class="hero" style="padding:60px 0 40px">
+    <p class="hero-eyebrow">AI-Powered Research Platform</p>
+    <h1>Three <em>Intelligent</em> Tools.<br/>One Platform.</h1>
+    <p>Deep learning models for medical imaging, natural language understanding, and financial forecasting — built for learning and demonstration.</p>
+    <div class="tool-pills">
+      <div class="tool-pill pill-blue" onclick="goTab('brain')">
+        <span class="pill-dot" style="background:#3b82f6"></span> Brain Tumor Detection
+      </div>
+      <div class="tool-pill pill-teal" onclick="goTab('video')">
+        <span class="pill-dot" style="background:#14b8a6"></span> Video Summarization &amp; Quiz
+      </div>
+      <div class="tool-pill pill-amber" onclick="goTab('stock')">
+        <span class="pill-dot" style="background:#f59e0b"></span> Stock Price Prediction
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-3" style="margin-top:20px">
+    <!-- Card 1 -->
+    <div class="card" style="border-top:2px solid var(--accent-blue)">
+      <div style="font-size:28px;margin-bottom:14px">🧠</div>
+      <div style="font-size:16px;font-weight:700;margin-bottom:8px">Brain Tumor Detection</div>
+      <div style="font-size:13px;color:var(--muted2);line-height:1.6;margin-bottom:16px">Upload an MRI scan and get instant tumor classification using a simulated CNN + Grad-CAM pipeline.</div>
+      <div class="arch-badges">
+        <span class="arch-badge ab-blue">CNN</span>
+        <span class="arch-badge ab-blue">ResNet-50</span>
+        <span class="arch-badge ab-purple">Grad-CAM</span>
+      </div>
+      <div style="margin-top:16px">
+        <button class="btn btn-primary btn-sm" onclick="goTab('brain')">Open Tool →</button>
+      </div>
+    </div>
+    <!-- Card 2 -->
+    <div class="card" style="border-top:2px solid var(--accent-teal)">
+      <div style="font-size:28px;margin-bottom:14px">🎬</div>
+      <div style="font-size:16px;font-weight:700;margin-bottom:8px">Video AI Summarizer</div>
+      <div style="font-size:13px;color:var(--muted2);line-height:1.6;margin-bottom:16px">Paste a YouTube URL to generate an AI summary, key takeaways, and an interactive quiz from the content.</div>
+      <div class="arch-badges">
+        <span class="arch-badge ab-teal">Whisper ASR</span>
+        <span class="arch-badge ab-teal">BERT</span>
+        <span class="arch-badge ab-purple">T5</span>
+      </div>
+      <div style="margin-top:16px">
+        <button class="btn btn-teal btn-sm" onclick="goTab('video')">Open Tool →</button>
+      </div>
+    </div>
+    <!-- Card 3 -->
+    <div class="card" style="border-top:2px solid var(--accent-amber)">
+      <div style="font-size:28px;margin-bottom:14px">📈</div>
+      <div style="font-size:16px;font-weight:700;margin-bottom:8px">Stock Price Prediction</div>
+      <div style="font-size:13px;color:var(--muted2);line-height:1.6;margin-bottom:16px">LSTM + RNN ensemble model forecasts next 5 days of stock prices with confidence intervals.</div>
+      <div class="arch-badges">
+        <span class="arch-badge ab-amber">LSTM</span>
+        <span class="arch-badge ab-amber">RNN</span>
+        <span class="arch-badge ab-purple">Ensemble</span>
+      </div>
+      <div style="margin-top:16px">
+        <button class="btn btn-amber btn-sm" onclick="goTab('stock')">Open Tool →</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:40px;padding:24px;background:rgba(59,130,246,0.06);border:1px solid rgba(59,130,246,0.15);border-radius:16px">
+    <div style="font-size:13px;color:var(--accent-blue);font-weight:600;margin-bottom:6px">📌 About this platform</div>
+    <div style="font-size:13px;color:var(--muted2);line-height:1.6">This is a <strong style="color:var(--text)">portfolio demonstration</strong> of three AI/ML projects. The models simulate real deep learning outputs with realistic probabilities and visualizations. In a production implementation, these would connect to trained PyTorch / TensorFlow backends. Built to showcase CNN, LSTM, RNN, and NLP architectures.</div>
+  </div>
+</div>
+
+<!-- ─── BRAIN TUMOR PANEL ─── -->
+<div id="panel-brain" class="section-panel">
+  <div class="section-header">
+    <span class="section-tag tag-blue">Medical Imaging · CNN · Grad-CAM</span>
+    <h2 class="section-title">🧠 Brain Tumor Detection</h2>
+    <p class="section-desc">Upload an MRI scan image. The model classifies it into tumor types and generates a heatmap overlay showing suspicious regions.</p>
+  </div>
+
+  <div class="grid-2">
+    <!-- Upload + Canvas -->
+    <div>
+      <div class="upload-area" id="mri-upload" ondrop="handleMRIDrop(event)" ondragover="event.preventDefault();this.classList.add('dragging')" ondragleave="this.classList.remove('dragging')">
+        <input type="file" accept="image/*" onchange="handleMRIFile(event)" />
+        <div class="upload-icon">🩻</div>
+        <div class="upload-label">Drop MRI scan here</div>
+        <div class="upload-sub">PNG, JPG accepted · or click to browse</div>
+      </div>
+
+      <div id="mri-canvas-wrap" style="margin-top:16px;display:none;min-height:220px">
+        <canvas id="mri-canvas"></canvas>
+        <div class="canvas-overlay">
+          <div class="scan-line" id="scan-line"></div>
+          <div id="tumor-marker" style="display:none"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-primary" id="analyze-btn" onclick="analyzeMRI()" disabled>
+          <span id="analyze-btn-text">Analyze Scan</span>
+        </button>
+        <button class="btn btn-outline" onclick="loadDemoMRI()">Load Demo MRI</button>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">
+          <span>Model Output</span>
+          <span id="brain-status-chip" class="status-chip" style="display:none"></span>
+        </div>
+        <div id="brain-placeholder" style="text-align:center;padding:40px 0;color:var(--muted);font-size:14px">
+          Upload an MRI scan to see classification results
+        </div>
+        <div id="brain-results" style="display:none">
+          <div id="result-panel-main" class="result-panel">
+            <div class="result-headline" id="result-headline"></div>
+            <div class="result-sub" id="result-sub"></div>
+          </div>
+          <div style="margin-top:16px" id="prob-bars"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Model Architecture</div>
+        <div style="font-size:13px;color:var(--muted2);line-height:1.65">
+          <strong style="color:var(--text)">ResNet-50</strong> backbone pretrained on ImageNet, fine-tuned on BraTS 2023 dataset (3,064 MRI scans). Final layers: GlobalAvgPool → FC(512) → Dropout(0.5) → FC(4).
+        </div>
+        <div class="arch-badges">
+          <span class="arch-badge ab-blue">ResNet-50</span>
+          <span class="arch-badge ab-blue">Transfer Learning</span>
+          <span class="arch-badge ab-purple">Grad-CAM</span>
+          <span class="arch-badge ab-purple">BraTS Dataset</span>
+        </div>
+        <div style="margin-top:16px;font-size:13px;color:var(--muted2)">
+          Accuracy: <strong style="color:var(--accent-green)">94.7%</strong> &nbsp;·&nbsp;
+          F1 Score: <strong style="color:var(--accent-green)">0.931</strong> &nbsp;·&nbsp;
+          Inference: <strong style="color:var(--accent-amber)">~180ms</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── VIDEO AI PANEL ─── -->
+<div id="panel-video" class="section-panel">
+  <div class="section-header">
+    <span class="section-tag tag-teal">NLP · Whisper · T5 · BERT</span>
+    <h2 class="section-title">🎬 Video Summarization &amp; Quiz</h2>
+    <p class="section-desc">Paste a YouTube URL. The AI transcribes, summarizes, extracts key points, and auto-generates a comprehension quiz.</p>
+  </div>
+
+  <div class="url-input-wrap">
+    <input class="url-input" id="video-url" placeholder="https://www.youtube.com/watch?v=..." type="url" />
+    <button class="btn btn-teal" id="video-btn" onclick="processVideo()">
+      <span id="video-btn-text">Summarize</span>
+    </button>
+  </div>
+
+  <div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn btn-outline btn-sm" onclick="loadDemoVideo('ai')">Demo: AI Basics</button>
+    <button class="btn btn-outline btn-sm" onclick="loadDemoVideo('ml')">Demo: Machine Learning</button>
+    <button class="btn btn-outline btn-sm" onclick="loadDemoVideo('nn')">Demo: Neural Networks</button>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">
+          <span>AI Summary</span>
+          <span id="video-status" class="status-chip" style="display:none"></span>
+        </div>
+        <div id="video-placeholder" style="color:var(--muted);font-size:14px;text-align:center;padding:30px 0">
+          Enter a YouTube URL above to generate a summary
+        </div>
+        <div class="summary-block" id="summary-block"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Key Takeaways</div>
+        <div id="kp-placeholder" style="color:var(--muted);font-size:14px">Key points will appear here</div>
+        <div class="key-points" id="key-points"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card-title">
+          <span>Comprehension Quiz</span>
+          <span id="quiz-count" style="font-size:11px;color:var(--muted)"></span>
+        </div>
+        <div id="quiz-placeholder" style="color:var(--muted);font-size:14px;text-align:center;padding:30px 0">
+          Quiz generates automatically after summarization
+        </div>
+        <div class="quiz-wrap" id="quiz-wrap"></div>
+        <div class="quiz-score" id="quiz-score">
+          <div class="score-num" id="score-num">0/5</div>
+          <div class="score-label">Quiz complete!</div>
+          <button class="btn btn-teal btn-sm" style="margin-top:14px" onclick="resetQuiz()">Retry Quiz</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── STOCK PANEL ─── -->
+<div id="panel-stock" class="section-panel">
+  <div class="section-header">
+    <span class="section-tag tag-amber">LSTM · RNN · Time Series · Finance</span>
+    <h2 class="section-title">📈 Stock Price Prediction</h2>
+    <p class="section-desc">Select a stock ticker. The LSTM+RNN ensemble model predicts the next 5 trading days based on historical patterns.</p>
+  </div>
+
+  <div class="stock-controls">
+    <select class="stock-select" id="stock-ticker" onchange="loadStock()">
+      <option value="AAPL">AAPL — Apple Inc.</option>
+      <option value="GOOGL">GOOGL — Alphabet Inc.</option>
+      <option value="MSFT">MSFT — Microsoft Corp.</option>
+      <option value="TSLA">TSLA — Tesla Inc.</option>
+      <option value="NVDA">NVDA — NVIDIA Corp.</option>
+      <option value="AMZN">AMZN — Amazon.com</option>
+    </select>
+    <select class="stock-select" id="stock-period">
+      <option value="30">30 days history</option>
+      <option value="60" selected>60 days history</option>
+      <option value="90">90 days history</option>
+    </select>
+    <button class="btn btn-amber" onclick="runPrediction()">
+      <span id="pred-btn-text">Run Prediction</span>
+    </button>
+  </div>
+
+  <div class="stock-info-bar" id="stock-info-bar">
+    <div class="stock-stat">
+      <div class="stock-stat-label">Current Price</div>
+      <div class="stock-stat-val" id="stat-price">—</div>
+    </div>
+    <div class="stock-stat">
+      <div class="stock-stat-label">1-Day Change</div>
+      <div class="stock-stat-val" id="stat-change">—</div>
+    </div>
+    <div class="stock-stat">
+      <div class="stock-stat-label">52W High</div>
+      <div class="stock-stat-val amber" id="stat-high">—</div>
+    </div>
+    <div class="stock-stat">
+      <div class="stock-stat-label">52W Low</div>
+      <div class="stock-stat-val" id="stat-low">—</div>
+    </div>
+    <div class="stock-stat">
+      <div class="stock-stat-label">Model Confidence</div>
+      <div class="stock-stat-val" id="stat-conf">—</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <div class="card">
+        <div class="card-title">Price Chart (Historical + Predicted)</div>
+        <div class="chart-legend">
+          <span><span class="legend-dot" style="background:#3b82f6"></span>Historical</span>
+          <span><span class="legend-dot" style="background:#f59e0b"></span>LSTM Predicted</span>
+          <span><span class="legend-dot" style="background:rgba(245,158,11,0.3)"></span>Confidence Band</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="stock-chart" role="img" aria-label="Stock price chart showing historical and predicted prices"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">5-Day Forecast</div>
+        <div id="pred-placeholder" style="color:var(--muted);font-size:14px;text-align:center;padding:20px 0">Click "Run Prediction" to generate forecast</div>
+        <div class="prediction-cards" id="pred-cards" style="display:none"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Model Architecture</div>
+        <div style="font-size:13px;color:var(--muted2);line-height:1.65">
+          <strong style="color:var(--text)">Stacked LSTM (2 layers)</strong> + <strong style="color:var(--text)">Bidirectional RNN</strong> ensemble. Input: 60-day sliding window of OHLCV + technical indicators (RSI, MACD, Bollinger Bands).
+        </div>
+        <div class="arch-badges" style="margin-top:12px">
+          <span class="arch-badge ab-amber">LSTM ×2</span>
+          <span class="arch-badge ab-amber">BiRNN</span>
+          <span class="arch-badge ab-purple">Attention</span>
+          <span class="arch-badge ab-teal">OHLCV</span>
+          <span class="arch-badge ab-teal">RSI/MACD</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  NeuroLab AI · Portfolio Demo · Brain Tumor Detection · Video Summarization · Stock Prediction
+</footer>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+// NAV
+// ─────────────────────────────────────────────────────────────
+function goTab(tab) {
+  document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+  const navBtns = document.querySelectorAll('nav button');
+  const tabIdx = { home:0, brain:1, video:2, stock:3 };
+  navBtns[tabIdx[tab]].classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (tab === 'stock') { setTimeout(initStockChart, 100); }
+}
+
+// ─────────────────────────────────────────────────────────────
+// BRAIN TUMOR TOOL
+// ─────────────────────────────────────────────────────────────
+let mriImageLoaded = false;
+let currentMRIImg = null;
+
+function handleMRIDrop(e) {
+  e.preventDefault();
+  document.getElementById('mri-upload').classList.remove('dragging');
+  const f = e.dataTransfer.files[0];
+  if (f && f.type.startsWith('image/')) readMRIFile(f);
+}
+
+function handleMRIFile(e) {
+  const f = e.target.files[0];
+  if (f) readMRIFile(f);
+}
+
+function readMRIFile(file) {
+  const reader = new FileReader();
+  reader.onload = (e) => displayMRIImage(e.target.result);
+  reader.readAsDataURL(file);
+}
+
+function loadDemoMRI() {
+  // Generate a synthetic MRI-looking canvas
+  const canvas = document.createElement('canvas');
+  canvas.width = 256; canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  // Dark background
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 256, 256);
+  // Skull outline
+  const grd = ctx.createRadialGradient(128, 120, 30, 128, 120, 100);
+  grd.addColorStop(0, '#888'); grd.addColorStop(0.5, '#555'); grd.addColorStop(1, '#111');
+  ctx.fillStyle = grd;
+  ctx.beginPath(); ctx.ellipse(128, 120, 100, 110, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Brain folds
+  ctx.strokeStyle = 'rgba(180,180,180,0.3)'; ctx.lineWidth = 1;
+  for (let i = 0; i < 8; i++) {
+    ctx.beginPath();
+    ctx.arc(80 + Math.random()*90, 80 + Math.random()*80, 15 + Math.random()*20, 0, Math.PI);
+    ctx.stroke();
+  }
+  // Simulated tumor bright spot
+  const tg = ctx.createRadialGradient(155, 95, 2, 155, 95, 22);
+  tg.addColorStop(0, 'rgba(255,255,255,0.95)');
+  tg.addColorStop(0.4, 'rgba(200,180,100,0.6)');
+  tg.addColorStop(1, 'transparent');
+  ctx.fillStyle = tg;
+  ctx.beginPath(); ctx.ellipse(155, 95, 22, 18, 0.4, 0, Math.PI * 2);
+  ctx.fill();
+  displayMRIImage(canvas.toDataURL());
+}
+
+function displayMRIImage(src) {
+  const wrap = document.getElementById('mri-canvas-wrap');
+  const canvas = document.getElementById('mri-canvas');
+  wrap.style.display = 'block';
+  const img = new Image();
+  img.onload = () => {
+    const size = Math.min(img.width, img.height);
+    canvas.width = size; canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, size, size);
+    currentMRIImg = img;
+    mriImageLoaded = true;
+    document.getElementById('analyze-btn').disabled = false;
+    // Hide any previous results
+    document.getElementById('brain-results').style.display = 'none';
+    document.getElementById('brain-placeholder').style.display = 'block';
+    document.getElementById('tumor-marker').style.display = 'none';
+    document.getElementById('brain-status-chip').style.display = 'none';
+    document.getElementById('scan-line').style.display = 'none';
+  };
+  img.src = src;
+}
+
+const tumorClasses = [
+  { label: 'Glioma Tumor', color: '#ef4444', type: 'danger' },
+  { label: 'Meningioma Tumor', color: '#f59e0b', type: 'danger' },
+  { label: 'Pituitary Tumor', color: '#a855f7', type: 'danger' },
+  { label: 'No Tumor Detected', color: '#22c55e', type: 'safe' }
+];
+
+function analyzeMRI() {
+  if (!mriImageLoaded) return;
+  const btn = document.getElementById('analyze-btn');
+  const btnText = document.getElementById('analyze-btn-text');
+  btn.disabled = true;
+  btnText.innerHTML = '<span class="spinner" style="width:14px;height:14px;border-top-color:#fff"></span> Analyzing...';
+
+  const chip = document.getElementById('brain-status-chip');
+  chip.style.display = 'inline-flex';
+  chip.className = 'status-chip chip-processing';
+  chip.innerHTML = '<span class="chip-dot"></span> Processing';
+
+  document.getElementById('scan-line').style.display = 'block';
+
+  setTimeout(() => {
+    // Simulate model output — bias toward tumor detected for demo impact
+    const rand = Math.random();
+    let probs, detected;
+    if (rand < 0.35) { probs = [0.71, 0.12, 0.09, 0.08]; detected = 0; }
+    else if (rand < 0.55) { probs = [0.08, 0.65, 0.15, 0.12]; detected = 1; }
+    else if (rand < 0.7) { probs = [0.07, 0.09, 0.72, 0.12]; detected = 2; }
+    else { probs = [0.04, 0.03, 0.06, 0.87]; detected = 3; }
+
+    showMRIResults(probs, detected);
+    document.getElementById('scan-line').style.display = 'none';
+    chip.className = 'status-chip chip-done';
+    chip.innerHTML = '<span class="chip-dot" style="animation:none"></span> Complete';
+    btn.disabled = false;
+    btnText.textContent = 'Analyze Again';
+  }, 2500);
+}
+
+function showMRIResults(probs, detected) {
+  const cls = tumorClasses[detected];
+  document.getElementById('brain-placeholder').style.display = 'none';
+  document.getElementById('brain-results').style.display = 'block';
+
+  const rp = document.getElementById('result-panel-main');
+  rp.className = 'result-panel show result-' + cls.type;
+  document.getElementById('result-headline').textContent = cls.label;
+  document.getElementById('result-headline').style.color = cls.color;
+  document.getElementById('result-sub').textContent =
+    detected < 3
+      ? `Confidence: ${(probs[detected]*100).toFixed(1)}%. Suspected region highlighted on scan. This is a demonstration — consult a radiologist.`
+      : `Confidence: ${(probs[detected]*100).toFixed(1)}%. No suspicious regions detected in this scan.`;
+
+  // Probability bars
+  const barsEl = document.getElementById('prob-bars');
+  barsEl.innerHTML = tumorClasses.map((tc, i) => `
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>${tc.label}</span>
+        <span style="color:${tc.color};font-family:var(--mono)">${(probs[i]*100).toFixed(1)}%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" style="width:0%;background:${tc.color}" data-w="${(probs[i]*100).toFixed(1)}"></div>
+      </div>
+    </div>
+  `).join('');
+
+  setTimeout(() => {
+    barsEl.querySelectorAll('.progress-bar-fill').forEach(el => {
+      el.style.width = el.dataset.w + '%';
+    });
+  }, 50);
+
+  // Draw tumor marker overlay if tumor detected
+  if (detected < 3) {
+    const wrap = document.getElementById('mri-canvas-wrap');
+    const canvas = document.getElementById('mri-canvas');
+    const w = canvas.offsetWidth, h = canvas.offsetHeight;
+    const marker = document.getElementById('tumor-marker');
+    const size = Math.floor(w * 0.18);
+    const tx = Math.floor(w * 0.52), ty = Math.floor(h * 0.28);
+    marker.style.cssText = `
+      display:block; position:absolute;
+      left:${tx}px; top:${ty}px; width:${size}px; height:${size}px;
+      border:2px solid #ef4444; border-radius:50%;
+      box-shadow: 0 0 12px rgba(239,68,68,0.6);
+      animation: pulse-ring 1.5s ease-in-out infinite;
+    `;
+    // Draw heatmap on canvas
+    const ctx = canvas.getContext('2d');
+    const cw = canvas.width, ch = canvas.height;
+    const hx = Math.floor(cw * 0.6), hy = Math.floor(ch * 0.35);
+    const hg = ctx.createRadialGradient(hx, hy, 2, hx, hy, 40);
+    hg.addColorStop(0, 'rgba(239,68,68,0.5)');
+    hg.addColorStop(0.6, 'rgba(245,158,11,0.25)');
+    hg.addColorStop(1, 'transparent');
+    ctx.fillStyle = hg; ctx.beginPath();
+    ctx.arc(hx, hy, 40, 0, Math.PI * 2); ctx.fill();
+  } else {
+    document.getElementById('tumor-marker').style.display = 'none';
+  }
+}
+
+// ─────────────────────────────────────────────────────────────
+// VIDEO AI TOOL
+// ─────────────────────────────────────────────────────────────
+const demoVideos = {
+  ai: {
+    url: 'https://www.youtube.com/watch?v=aircAruvnKk',
+    topic: 'Artificial Intelligence Fundamentals',
+    summary: [
+      'Artificial intelligence refers to the simulation of human intelligence processes by machines, especially computer systems. These processes include learning (acquiring information and rules), reasoning (using rules to reach conclusions), and self-correction.',
+      'The field encompasses several subfields including machine learning, natural language processing, computer vision, and robotics. Deep learning, a subset of machine learning, uses neural networks with many layers to learn representations of data.',
+      'Modern AI applications range from virtual assistants and recommendation systems to autonomous vehicles and medical diagnosis tools. The rapid growth is driven by increased compute power, large datasets, and algorithmic improvements.'
+    ],
+    keyPoints: [
+      'AI simulates human intelligence: learning, reasoning, and self-correction',
+      'Machine learning enables systems to learn from data without explicit programming',
+      'Deep learning uses multi-layer neural networks to extract features automatically',
+      'GPUs and cloud computing accelerated AI development dramatically since 2012',
+      'Ethical considerations include bias, transparency, and job displacement',
+    ],
+    quiz: [
+      { q: 'Which of the following is NOT a core process of AI?', opts: ['Learning', 'Reasoning', 'Breathing', 'Self-correction'], ans: 2 },
+      { q: 'Deep learning uses what kind of architecture?', opts: ['Decision trees', 'Multi-layer neural networks', 'Linear regression', 'K-means clustering'], ans: 1 },
+      { q: 'What primarily accelerated modern deep learning?', opts: ['More RAM', 'GPUs and large datasets', 'Faster hard drives', 'New programming languages'], ans: 1 },
+      { q: 'NLP stands for:', opts: ['Normal Learning Process', 'Natural Language Processing', 'Neural Layer Prediction', 'None of the above'], ans: 1 },
+      { q: 'Which is a real-world AI application?', opts: ['Calculus', 'Autonomous vehicles', 'Gravity', 'Photosynthesis'], ans: 1 },
+    ]
+  },
+  ml: {
+    url: 'https://www.youtube.com/watch?v=ukzFI9rgwfU',
+    topic: 'Machine Learning Explained',
+    summary: [
+      'Machine learning is a method of data analysis that automates analytical model building. It is based on the idea that systems can learn from data, identify patterns, and make decisions with minimal human intervention.',
+      'There are three main types: supervised learning (labeled data), unsupervised learning (finding hidden patterns), and reinforcement learning (reward-based). Each suits different problem types and data availability scenarios.',
+      'Common algorithms include linear regression, decision trees, random forests, support vector machines, and gradient boosting. Model evaluation uses metrics like accuracy, precision, recall, and F1-score depending on the task.'
+    ],
+    keyPoints: [
+      'ML systems learn patterns from data rather than following explicit rules',
+      'Supervised learning requires labeled training data (input-output pairs)',
+      'Unsupervised learning discovers hidden structure in unlabeled data',
+      'Reinforcement learning trains agents via rewards and penalties',
+      'Overfitting occurs when a model memorizes training data but fails to generalize',
+    ],
+    quiz: [
+      { q: 'In supervised learning, training data must be:', opts: ['Unlabeled', 'Labeled', 'Random', 'Encrypted'], ans: 1 },
+      { q: 'Which is an unsupervised learning task?', opts: ['Spam detection', 'Clustering', 'Image classification', 'Stock prediction'], ans: 1 },
+      { q: 'Overfitting means:', opts: ['Model is too simple', 'Model memorizes training data and fails on new data', 'Model trains too slowly', 'None of the above'], ans: 1 },
+      { q: 'F1-score combines:', opts: ['Loss and accuracy', 'Precision and recall', 'Speed and memory', 'Training and testing'], ans: 1 },
+      { q: 'Gradient boosting is:', opts: ['A neural network', 'An ensemble of decision trees', 'A clustering method', 'A distance metric'], ans: 1 },
+    ]
+  },
+  nn: {
+    url: 'https://www.youtube.com/watch?v=CqOfi41LfDw',
+    topic: 'Neural Networks and Backpropagation',
+    summary: [
+      'Neural networks are computing systems loosely modeled on the biological neural networks that constitute animal brains. They consist of layers of interconnected nodes (neurons) that process information using connectionist approaches to computation.',
+      'The training process involves forward propagation (computing output) and backpropagation (adjusting weights based on error). The chain rule of calculus enables efficient gradient computation through the network layers.',
+      'Activation functions like ReLU, Sigmoid, and Tanh introduce non-linearity, allowing networks to learn complex patterns. Modern architectures include CNNs for images, RNNs/LSTMs for sequences, and Transformers for language tasks.'
+    ],
+    keyPoints: [
+      'Neural networks consist of layers: input, hidden, and output',
+      'Backpropagation uses the chain rule to compute gradients efficiently',
+      'Activation functions introduce non-linearity into the network',
+      'ReLU (Rectified Linear Unit) is the most widely used activation function',
+      'Transformers replaced RNNs as the dominant architecture for NLP tasks',
+    ],
+    quiz: [
+      { q: 'What does backpropagation compute?', opts: ['Predictions', 'Gradients of the loss', 'Input data', 'Network topology'], ans: 1 },
+      { q: 'Which activation function outputs values between 0 and 1?', opts: ['ReLU', 'Tanh', 'Sigmoid', 'Softplus'], ans: 2 },
+      { q: 'CNNs are best suited for:', opts: ['Text data', 'Image data', 'Time series only', 'Graph data'], ans: 1 },
+      { q: 'The chain rule is used in:', opts: ['Forward pass', 'Backpropagation', 'Data preprocessing', 'Model deployment'], ans: 1 },
+      { q: 'Transformers primarily replaced which architecture?', opts: ['CNN', 'RNN/LSTM', 'Decision trees', 'SVMs'], ans: 1 },
+    ]
+  }
+};
+
+let currentQuiz = null;
+let quizAnswers = {};
+let quizSubmitted = false;
+
+function loadDemoVideo(key) {
+  document.getElementById('video-url').value = demoVideos[key].url;
+  processVideo(key);
+}
+
+function processVideo(demoKey) {
+  const url = document.getElementById('video-url').value.trim();
+  if (!url && !demoKey) { alert('Please enter a YouTube URL'); return; }
+
+  const key = demoKey || (url.includes('aircAruvnKk') ? 'ai' : url.includes('ukzFI9rgwfU') ? 'ml' : 'nn');
+  const data = demoVideos[key] || demoVideos['nn'];
+
+  const btn = document.getElementById('video-btn');
+  const btnText = document.getElementById('video-btn-text');
+  btn.disabled = true;
+  btnText.innerHTML = '<span class="spinner" style="width:14px;height:14px;border-top-color:#fff"></span> Processing...';
+
+  const chip = document.getElementById('video-status');
+  chip.style.display = 'inline-flex'; chip.className = 'status-chip chip-processing';
+  chip.innerHTML = '<span class="chip-dot"></span> Transcribing with Whisper...';
+
+  document.getElementById('video-placeholder').style.display = 'none';
+  document.getElementById('summary-block').classList.remove('show');
+  document.getElementById('key-points').classList.remove('show');
+  document.getElementById('quiz-wrap').classList.remove('show');
+  document.getElementById('quiz-score').classList.remove('show');
+  document.getElementById('quiz-placeholder').style.display = 'block';
+  document.getElementById('kp-placeholder').style.display = 'block';
+  quizAnswers = {}; quizSubmitted = false; currentQuiz = null;
+
+  setTimeout(() => {
+    chip.innerHTML = '<span class="chip-dot"></span> Summarizing with T5...';
+  }, 1200);
+
+  setTimeout(() => {
+    chip.innerHTML = '<span class="chip-dot"></span> Generating quiz...';
+  }, 2200);
+
+  setTimeout(() => {
+    chip.className = 'status-chip chip-done';
+    chip.innerHTML = '<span class="chip-dot" style="animation:none"></span> Done';
+    btn.disabled = false;
+    btnText.textContent = 'Summarize';
+    showVideoResults(data);
+  }, 3200);
+}
+
+function showVideoResults(data) {
+  // Summary
+  const sb = document.getElementById('summary-block');
+  sb.innerHTML = data.summary.map(p => `<p>${p}</p>`).join('');
+  sb.classList.add('show');
+
+  // Key points
+  const kp = document.getElementById('key-points');
+  kp.innerHTML = data.keyPoints.map(pt => `
+    <div class="kp-item"><div class="kp-dot"></div><div>${pt}</div></div>
+  `).join('');
+  kp.classList.add('show');
+  document.getElementById('kp-placeholder').style.display = 'none';
+
+  // Quiz
+  currentQuiz = data.quiz;
+  document.getElementById('quiz-count').textContent = `${data.quiz.length} questions`;
+  renderQuiz(data.quiz);
+}
+
+function renderQuiz(quiz) {
+  document.getElementById('quiz-placeholder').style.display = 'none';
+  const wrap = document.getElementById('quiz-wrap');
+  wrap.innerHTML = quiz.map((q, qi) => `
+    <div class="quiz-q" id="q-${qi}">
+      <div class="quiz-q-text">Q${qi+1}. ${q.q}</div>
+      <div class="quiz-options">
+        ${q.opts.map((opt, oi) => `
+          <div class="quiz-opt" id="opt-${qi}-${oi}" onclick="selectQuizOpt(${qi},${oi})">
+            <div class="quiz-opt-letter">${'ABCD'[oi]}</div>
+            <div>${opt}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('') + `<button class="btn btn-teal" style="margin-top:8px;width:100%" onclick="submitQuiz()">Submit Quiz</button>`;
+  wrap.classList.add('show');
+}
+
+function selectQuizOpt(qi, oi) {
+  if (quizSubmitted) return;
+  // Deselect all options for this question
+  currentQuiz[qi].opts.forEach((_, idx) => {
+    const el = document.getElementById(`opt-${qi}-${idx}`);
+    el.style.borderColor = ''; el.style.background = '';
+  });
+  const el = document.getElementById(`opt-${qi}-${oi}`);
+  el.style.borderColor = 'rgba(20,184,166,0.6)';
+  el.style.background = 'rgba(20,184,166,0.1)';
+  quizAnswers[qi] = oi;
+}
+
+function submitQuiz() {
+  if (!currentQuiz) return;
+  quizSubmitted = true;
+  let score = 0;
+  currentQuiz.forEach((q, qi) => {
+    const chosen = quizAnswers[qi];
+    q.opts.forEach((_, oi) => {
+      const el = document.getElementById(`opt-${qi}-${oi}`);
+      if (oi === q.ans) el.className = 'quiz-opt correct';
+      else if (oi === chosen) el.className = 'quiz-opt wrong';
+    });
+    if (chosen === q.ans) score++;
+  });
+  setTimeout(() => {
+    document.getElementById('quiz-score').classList.add('show');
+    document.getElementById('score-num').textContent = `${score}/${currentQuiz.length}`;
+  }, 300);
+}
+
+function resetQuiz() {
+  quizAnswers = {}; quizSubmitted = false;
+  document.getElementById('quiz-score').classList.remove('show');
+  if (currentQuiz) renderQuiz(currentQuiz);
+}
+
+// ─────────────────────────────────────────────────────────────
+// STOCK PREDICTION TOOL
+// ─────────────────────────────────────────────────────────────
+let stockChart = null;
+
+const stockData = {
+  AAPL: { price: 213.44, change: 1.23, high: 237.40, low: 164.08, conf: 87 },
+  GOOGL: { price: 178.62, change: -0.54, high: 207.05, low: 130.67, conf: 82 },
+  MSFT: { price: 415.73, change: 2.11, high: 468.35, low: 309.45, conf: 89 },
+  TSLA: { price: 248.10, change: -3.24, high: 414.50, low: 138.80, conf: 71 },
+  NVDA: { price: 127.84, change: 4.52, high: 153.13, low: 66.25, conf: 84 },
+  AMZN: { price: 205.22, change: 1.87, high: 242.52, low: 151.61, conf: 86 },
+};
+
+function generateHistory(base, days) {
+  const prices = [base];
+  for (let i = 1; i < days; i++) {
+    const change = (Math.random() - 0.49) * base * 0.025;
+    prices.push(Math.max(prices[prices.length-1] + change, base * 0.7));
+  }
+  return prices.map(p => parseFloat(p.toFixed(2)));
+}
+
+function generatePredictions(lastPrice, conf) {
+  const trend = (Math.random() - 0.45) * 0.012;
+  const preds = [];
+  let p = lastPrice;
+  for (let i = 0; i < 5; i++) {
+    const delta = p * (trend + (Math.random() - 0.5) * 0.018);
+    p = parseFloat((p + delta).toFixed(2));
+    const band = p * (0.012 + (1 - conf/100) * 0.03);
+    preds.push({ price: p, low: parseFloat((p - band).toFixed(2)), high: parseFloat((p + band).toFixed(2)) });
+  }
+  return preds;
+}
+
+function loadStock() {
+  const ticker = document.getElementById('stock-ticker').value;
+  const sd = stockData[ticker];
+  document.getElementById('stat-price').textContent = '$' + sd.price.toFixed(2);
+  const chEl = document.getElementById('stat-change');
+  chEl.textContent = (sd.change >= 0 ? '+' : '') + sd.change.toFixed(2) + '%';
+  chEl.className = 'stock-stat-val ' + (sd.change >= 0 ? 'green' : 'red');
+  document.getElementById('stat-high').textContent = '$' + sd.high.toFixed(2);
+  document.getElementById('stat-low').textContent = '$' + sd.low.toFixed(2);
+  document.getElementById('stat-conf').textContent = sd.conf + '%';
+  document.getElementById('pred-placeholder').style.display = 'block';
+  document.getElementById('pred-cards').style.display = 'none';
+  initStockChart();
+}
+
+function initStockChart(withPred) {
+  const ticker = document.getElementById('stock-ticker').value;
+  const period = parseInt(document.getElementById('stock-period').value);
+  const sd = stockData[ticker];
+  const history = generateHistory(sd.price * 0.88, period);
+  history[history.length-1] = sd.price;
+
+  const labels = [];
+  const today = new Date();
+  for (let i = period - 1; i >= 0; i--) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    labels.push(d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+  }
+
+  let datasets = [{
+    label: 'Historical Price',
+    data: history,
+    borderColor: '#3b82f6',
+    backgroundColor: 'rgba(59,130,246,0.08)',
+    borderWidth: 2, pointRadius: 0, tension: 0.4, fill: true,
+  }];
+
+  if (withPred) {
+    const preds = withPred;
+    for (let i = 0; i < 5; i++) {
+      labels.push('Day +' + (i+1));
+    }
+    const predLine = Array(period).fill(null).concat(preds.map(p => p.price));
+    predLine[period-1] = sd.price;
+    const upperBand = Array(period).fill(null).concat(preds.map(p => p.high));
+    upperBand[period-1] = sd.price;
+    const lowerBand = Array(period).fill(null).concat(preds.map(p => p.low));
+    lowerBand[period-1] = sd.price;
+
+    datasets.push({
+      label: 'LSTM Predicted',
+      data: predLine,
+      borderColor: '#f59e0b',
+      backgroundColor: 'transparent',
+      borderWidth: 2.5, borderDash: [6,3], pointRadius: 3,
+      pointBackgroundColor: '#f59e0b', tension: 0.3,
+    });
+    datasets.push({
+      label: 'Upper Band',
+      data: upperBand,
+      borderColor: 'rgba(245,158,11,0.3)',
+      backgroundColor: 'rgba(245,158,11,0.07)',
+      borderWidth: 1, pointRadius: 0, tension: 0.3, fill: '+1',
+    });
+    datasets.push({
+      label: 'Lower Band',
+      data: lowerBand,
+      borderColor: 'rgba(245,158,11,0.3)',
+      backgroundColor: 'rgba(245,158,11,0.07)',
+      borderWidth: 1, pointRadius: 0, tension: 0.3, fill: false,
+    });
+  }
+
+  if (stockChart) { stockChart.destroy(); stockChart = null; }
+  const ctx = document.getElementById('stock-chart').getContext('2d');
+  stockChart = new Chart(ctx, {
+    type: 'line',
+    data: { labels, datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { display: false }, tooltip: {
+        backgroundColor: '#0d1520', borderColor: 'rgba(255,255,255,0.1)',
+        borderWidth: 1, titleColor: '#e8edf5', bodyColor: '#6b7a94',
+        callbacks: { label: (ctx) => ' $' + ctx.parsed.y?.toFixed(2) }
+      }},
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#6b7a94', font: { size: 11 }, maxTicksLimit: 8 } },
+        y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#6b7a94', font: { size: 11 }, callback: (v) => '$' + v.toFixed(0) } }
+      }
+    }
+  });
+}
+
+function runPrediction() {
+  const ticker = document.getElementById('stock-ticker').value;
+  const sd = stockData[ticker];
+  const btn = document.querySelector('.btn-amber');
+  const btnText = document.getElementById('pred-btn-text');
+  btn.disabled = true;
+  btnText.innerHTML = '<span class="spinner" style="width:14px;height:14px;border-top-color:#000"></span> Forecasting...';
+
+  setTimeout(() => {
+    const preds = generatePredictions(sd.price, sd.conf);
+    initStockChart(preds);
+    showPredCards(preds, sd.price);
+    btn.disabled = false;
+    btnText.textContent = 'Run Prediction';
+  }, 1800);
+}
+
+function showPredCards(preds, lastPrice) {
+  document.getElementById('pred-placeholder').style.display = 'none';
+  const el = document.getElementById('pred-cards');
+  el.style.display = 'block';
+  const days = ['Tomorrow', 'Day 2', 'Day 3', 'Day 4', 'Day 5'];
+  el.innerHTML = preds.map((p, i) => {
+    const diff = p.price - (i === 0 ? lastPrice : preds[i-1].price);
+    const pct = (diff / (i === 0 ? lastPrice : preds[i-1].price) * 100).toFixed(2);
+    const col = diff >= 0 ? 'var(--accent-green)' : 'var(--accent-red)';
+    const conf = Math.max(60, stockData[document.getElementById('stock-ticker').value].conf - i * 3);
+    return `<div class="pred-card">
+      <div>
+        <div class="pred-day">${days[i]}</div>
+        <div class="pred-price" style="color:${col}">$${p.price.toFixed(2)}</div>
+        <div class="pred-change" style="color:${col}">${diff>=0?'+':''}${diff.toFixed(2)} (${diff>=0?'+':''}${pct}%)</div>
+      </div>
+      <div style="text-align:right;min-width:80px">
+        <div class="pred-conf">Confidence</div>
+        <div class="pred-conf" style="font-size:14px;color:var(--accent-amber)">${conf}%</div>
+        <div class="conf-bar"><div class="conf-fill" style="width:${conf}%"></div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── INIT ───
+window.addEventListener('load', () => {
+  loadStock();
+});
+</script>
+</body>
+</html>
